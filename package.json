@@ -1,0 +1,36 @@
+{
+  "name": "video-crm",
+  "version": "0.1.0",
+  "private": true,
+  "workspaces": [
+    "apps/web",
+    "apps/api"
+  ],
+  "engines": {
+    "node": ">=24",
+    "npm": ">=11"
+  },
+  "packageManager": "npm@11.6.2",
+  "scripts": {
+    "dev": "concurrently --kill-others --names web,api,format \"npm run dev:web\" \"npm run dev:api\" \"npm run format:watch\"",
+    "dev:web": "npm run dev --workspace=@video-crm/web",
+    "dev:api": "npm run dev --workspace=@video-crm/api",
+    "build": "npm run build --workspaces",
+    "start": "concurrently --kill-others --names web,api \"npm run start --workspace=@video-crm/web\" \"npm run start --workspace=@video-crm/api\"",
+    "lint": "npm run lint --workspaces",
+    "lint:fix": "npm run lint:fix --workspaces",
+    "format": "prettier --write .",
+    "format:check": "prettier --check .",
+    "typecheck": "npm run typecheck --workspaces",
+    "test": "npm run test --workspace=@video-crm/api",
+    "test:e2e": "npm run test:e2e --workspace=@video-crm/api",
+    "test:cov": "npm run test:cov --workspace=@video-crm/api",
+    "check": "npm run lint && npm run format:check && npm run typecheck && npm test && npm run test:e2e",
+    "format:watch": "node scripts/format-watch.mjs"
+  },
+  "devDependencies": {
+    "chokidar": "^4.0.3",
+    "concurrently": "^10.1.0",
+    "prettier": "^3.10.3"
+  }
+}
