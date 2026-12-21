@@ -49,6 +49,7 @@ export class RecordingsController {
     return {
       originalName: recording.original_name,
       sizeBytes: Number(recording.size_bytes),
+      transcriptionStatus: recording.transcription_status,
     };
   }
 

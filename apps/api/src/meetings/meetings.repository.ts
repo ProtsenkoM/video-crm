@@ -13,6 +13,7 @@ export interface RecordingRow {
   original_name: string;
   size_bytes: string;
   storage_key: string;
+  transcription_status: 'queued' | 'processing' | 'completed' | 'failed';
 }
 
 @Injectable()
@@ -55,8 +56,9 @@ export class MeetingsRepository implements OnModuleDestroy {
     id: string,
   ): Promise<RecordingRow | undefined> {
     const result = await this.pool.query<RecordingRow>(
-      `SELECT r.original_name, r.size_bytes, r.storage_key
+      `SELECT r.original_name, r.size_bytes, r.storage_key, j.status AS transcription_status
        FROM recordings r JOIN meetings m ON m.id = r.meeting_id
+       JOIN transcription_jobs j ON j.recording_id = r.id
        WHERE m.user_id = $1 AND m.id = $2`,
       [userId, id],
     );
