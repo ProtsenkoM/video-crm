@@ -26,11 +26,13 @@
     "test:e2e": "npm run test:e2e --workspace=@video-crm/api",
     "test:cov": "npm run test:cov --workspace=@video-crm/api",
     "check": "npm run lint && npm run format:check && npm run typecheck && npm test && npm run test:e2e",
-    "format:watch": "node scripts/format-watch.mjs"
+    "format:watch": "node scripts/format-watch.mjs",
+    "prepare": "husky"
   },
   "devDependencies": {
     "chokidar": "^4.0.3",
     "concurrently": "^10.1.0",
+    "husky": "^9.1.7",
     "prettier": "^3.10.3"
   }
 }

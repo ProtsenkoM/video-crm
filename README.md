@@ -69,3 +69,5 @@ npm run test:e2e -w @video-crm/api
 ```
 
 Базу нужно создать только один раз. Для запуска отдельного файла: `npm run test:e2e -w @video-crm/api -- auth.e2e-spec.ts`.
+
+После `npm ci` Husky устанавливает Git hook `pre-commit`, который запускает `npm run lint`, `npm test` и `npm run test:e2e`. Для коммита должна быть доступна отдельная тестовая база с применёнными миграциями, как описано выше.
