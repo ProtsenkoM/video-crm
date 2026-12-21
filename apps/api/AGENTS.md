@@ -17,7 +17,7 @@
 - Put Jest unit tests next to their source files in `*.spec.ts` files.
 - Put HTTP tests in `test/` as `*.e2e-spec.ts` files. Use Supertest to verify response status and body.
 - HTTP tests use a separate PostgreSQL database: configure `TEST_DATABASE_URL`, create the database, and apply migrations before running them. The test setup never uses `DATABASE_URL` as its database URL.
-- Recording HTTP tests use a temporary directory and a stub probe for the successful upload path; they do not verify real MP4 parsing or the 1 GB boundaries.
+- Recording HTTP tests use a temporary directory and a stub probe for the successful upload path; they do not verify real MP4 parsing or the 1 GB boundaries. The ffprobe-unavailable test is temporarily skipped.
 
 ## Commands
 

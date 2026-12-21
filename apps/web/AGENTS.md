@@ -8,6 +8,9 @@
 - Registration and login live at `src/app/register/` and `src/app/login/`. Their web API routes in `src/app/api/register/` and `src/app/api/login/` forward requests to the NestJS API using `API_URL` (default `http://localhost:3001`) and store the JWT in an HTTP-only cookie. Successful login navigates to the root page.
 - The root page verifies the cookie through `GET /auth/me` and loads `GET /meetings` server-side with the bearer token. It displays all meetings and up to three most recent past meetings; dates are displayed in UTC. `POST /api/logout` clears the cookie and redirects to login.
 
+- `/meetings/[id]` проверяет сессию, получает встречу и метаданные записи; клиентский компонент показывает форму загрузки или плеер и скачивание. Маршруты `src/app/api/meetings/[id]/recording/` потоково передают файлы в API и обратно, пересылают JWT из HTTP-only cookie и заголовки диапазона и скачивания, запрещают кеширование. Проверка на целевом хостинге отложена; локальному API нужны `RECORDINGS_DIR` и `ffprobe`.
+- Браузерные E2E-тесты Playwright находятся в `e2e/*.spec.ts`. Они используют тестовую базу `TEST_DATABASE_URL`, запускают API и веб на портах 3211 и 3210 и подменяют проверку видео заглушкой. Проверки реальных `ffmpeg` и `ffprobe`, воспроизведения и передачи файла размером 1 ГБ отложены; команды и подготовка базы описаны в README.
+
 ## Implementation
 
 - Keep components on the server by default. Add `'use client'` where a component needs state, event handlers, or browser APIs.
@@ -24,6 +27,7 @@ Run these commands from the repository root.
 - `npm run lint -w @video-crm/web` runs ESLint.
 - `npm run typecheck -w @video-crm/web` generates route types and checks TypeScript.
 - `npm run build -w @video-crm/web` verifies the production build.
+- `npm run test:e2e -w @video-crm/web` runs browser tests; append `-- --grep "прямая ссылка"` to run a matching scenario.
 
 For changes to routes or UI, also open the affected pages locally and verify the changed behavior.
 
