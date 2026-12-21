@@ -11,3 +11,7 @@ next-env.d.ts
 !.env.example
 *.log
 .DS_Store
+/playwright-report/
+/test-results/
+/apps/web/playwright-report/
+/apps/web/test-results/

@@ -1,3 +1,4 @@
+import Link from 'next/link';
 import { cookies } from 'next/headers';
 import { redirect } from 'next/navigation';
 
@@ -29,7 +30,14 @@ function MeetingList({ meetings }: { meetings: Meeting[] }) {
       {meetings.map((meeting) => (
         <li className="meeting-row" key={meeting.id}>
           <div className="meeting-details">
-            <h3>{meeting.title}</h3>
+            <h3>
+              <Link
+                className="meeting-link"
+                href={`/meetings/${encodeURIComponent(meeting.id)}`}
+              >
+                {meeting.title}
+              </Link>
+            </h3>
             <p>
               {meeting.participants.length
                 ? meeting.participants.join(', ')

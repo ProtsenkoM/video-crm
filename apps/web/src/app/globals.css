@@ -554,3 +554,84 @@ body {
     letter-spacing: -1.5px;
   }
 }
+
+.meeting-link,
+.back-link {
+  color: #5936d4;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.meeting-link:focus-visible,
+.back-link:focus-visible,
+.recording-action:focus-visible,
+.upload-label:focus-visible {
+  outline: 3px solid #6d4aff;
+  outline-offset: 3px;
+}
+.dashboard-brand {
+  text-decoration: none;
+  color: inherit;
+}
+.meeting-page {
+  max-width: 1000px;
+}
+.back-link {
+  display: inline-block;
+  margin-bottom: 32px;
+}
+.recording-panel h2 {
+  margin: 8px 0 0;
+  font-size: 23px;
+}
+.recording-name {
+  margin: 20px 0 0;
+  font-weight: 700;
+  overflow-wrap: anywhere;
+}
+.recording-video {
+  display: block;
+  width: 100%;
+  max-height: 560px;
+  margin: 24px 0;
+  background: #191427;
+  border-radius: 8px;
+}
+.recording-action {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 44px;
+  margin-top: 22px;
+  padding: 0 20px;
+  border: 0;
+  border-radius: 8px;
+  background: #6d4aff;
+  color: white;
+  font-weight: 700;
+  text-decoration: none;
+  cursor: pointer;
+}
+.recording-action:hover {
+  background: #5b3be9;
+}
+.recording-action:disabled {
+  background: #aaa4b5;
+  cursor: not-allowed;
+}
+.upload-label {
+  display: block;
+  font-weight: 700;
+  margin: 24px 0 10px;
+}
+.recording-error {
+  margin-top: 16px;
+}
+.upload-progress {
+  display: grid;
+  gap: 8px;
+  margin-top: 18px;
+}
+.upload-progress progress {
+  width: 100%;
+  accent-color: #6d4aff;
+}
