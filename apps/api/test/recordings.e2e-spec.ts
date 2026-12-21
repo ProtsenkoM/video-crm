@@ -352,12 +352,35 @@ describe('Meeting recordings (e2e)', () => {
         .get(`/meetings/${id}/recording`)
         .auth(ownerToken, { type: 'bearer' })
         .expect(200)
-        .expect({ originalName: 'video.mp4', sizeBytes: bytes.length });
+        .expect({
+          originalName: 'video.mp4',
+          sizeBytes: bytes.length,
+          transcriptionStatus: 'queued',
+        });
       const full = await request(app.getHttpServer())
         .get(`/meetings/${id}/recording/file`)
         .auth(ownerToken, { type: 'bearer' })
         .expect(200);
       expect(full.body).toEqual(bytes);
+      await pool.query(
+        `UPDATE transcription_jobs SET status = 'failed'
+         WHERE recording_id = (SELECT id FROM recordings WHERE meeting_id = $1)`,
+        [id],
+      );
+      await request(app.getHttpServer())
+        .get(`/meetings/${id}/recording`)
+        .auth(ownerToken, { type: 'bearer' })
+        .expect(200)
+        .expect({
+          originalName: 'video.mp4',
+          sizeBytes: bytes.length,
+          transcriptionStatus: 'failed',
+        });
+      const afterFailure = await request(app.getHttpServer())
+        .get(`/meetings/${id}/recording/file`)
+        .auth(ownerToken, { type: 'bearer' })
+        .expect(200);
+      expect(afterFailure.body).toEqual(bytes);
       const partial = await request(app.getHttpServer())
         .get(`/meetings/${id}/recording/file`)
         .auth(ownerToken, { type: 'bearer' })
