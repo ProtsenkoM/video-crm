@@ -1,10 +1,74 @@
 'use client';
 
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
+import {
+  transcriptionStatuses,
+  type Recording,
+  type TranscriptionStatus,
+} from './recording-types';
 
-export type Recording = { originalName: string; sizeBytes: number };
 const maxSize = 1_000_000_000;
+
+function TranscriptionStatusView({
+  status: initialStatus,
+  url,
+}: {
+  status: TranscriptionStatus;
+  url: string;
+}) {
+  const [status, setStatus] = useState(initialStatus);
+  const [accessLost, setAccessLost] = useState(false);
+
+  useEffect(() => {
+    if (status === 'completed' || status === 'failed' || accessLost) return;
+    const controller = new AbortController();
+    let timer: ReturnType<typeof setTimeout>;
+    async function poll() {
+      try {
+        const response = await fetch(url, {
+          cache: 'no-store',
+          signal: controller.signal,
+        });
+        if ([401, 403, 404].includes(response.status)) {
+          setAccessLost(true);
+          return;
+        }
+        if (response.ok) {
+          const data = await response.json();
+          if (transcriptionStatuses.includes(data.transcriptionStatus)) {
+            setStatus(data.transcriptionStatus);
+            if (
+              data.transcriptionStatus === 'completed' ||
+              data.transcriptionStatus === 'failed'
+            )
+              return;
+          }
+        }
+      } catch {
+        if (controller.signal.aborted) return;
+      }
+      if (!controller.signal.aborted) timer = setTimeout(poll, 5000);
+    }
+    timer = setTimeout(poll, 5000);
+    return () => {
+      controller.abort();
+      clearTimeout(timer);
+    };
+  }, [status, url, accessLost]);
+
+  const labels: Record<TranscriptionStatus, string> = {
+    queued: 'В очереди',
+    processing: 'В процессе',
+    completed: 'Готово',
+    failed: 'Ошибка',
+  };
+  return (
+    <p className="transcription-status" role="status" aria-atomic="true">
+      Транскрибация: {accessLost ? 'нет доступа к статусу' : labels[status]}
+    </p>
+  );
+}
 
 export default function RecordingSection({
   id,
@@ -102,6 +166,11 @@ export default function RecordingSection({
             })}{' '}
             МБ
           </p>
+          <TranscriptionStatusView
+            key={`${id}:${recording.transcriptionStatus}`}
+            status={recording.transcriptionStatus}
+            url={url}
+          />
           <video
             className="recording-video"
             controls

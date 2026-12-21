@@ -202,4 +202,58 @@ test('другой пользователь не открывает встреч
     meetingUrl.replace('/meetings/', '/api/meetings/') + '/recording/file',
   );
   expect(file.status()).toBe(404);
+  const metadata = await page.request.get(
+    meetingUrl.replace('/meetings/', '/api/meetings/') + '/recording',
+  );
+  expect(metadata.status()).toBe(404);
+});
+
+test('статус обновляется и сохраняется при возвращении, видео доступно при ошибке', async ({
+  page,
+}) => {
+  await page
+    .getByLabel('Выбрать видео')
+    .setInputFiles({ name: 'meeting.mp4', mimeType: 'video/mp4', buffer: mp4 });
+  await page.getByRole('button', { name: 'Загрузить видео' }).click();
+  const status = page.getByRole('status');
+  await expect(status).toHaveText('Транскрибация: В очереди');
+  const meetingUrl = page.url();
+  const id = meetingUrl.split('/').pop();
+  const pool = new Pool({
+    connectionString:
+      process.env.TEST_DATABASE_URL ??
+      'postgresql://video_crm:video_crm_local@localhost:5432/video_crm_test',
+  });
+  async function setStatus(value: string, transcript: string | null = null) {
+    await pool.query(
+      'UPDATE transcription_jobs SET status = $1, transcript = $2 WHERE recording_id = (SELECT id FROM recordings WHERE meeting_id = $3)',
+      [value, transcript, id],
+    );
+  }
+  try {
+    await setStatus('processing');
+    await expect(status).toHaveText('Транскрибация: В процессе', {
+      timeout: 12000,
+    });
+    await page.goto('/');
+    await page.goto(meetingUrl);
+    await expect(status).toHaveText('Транскрибация: В процессе');
+    await setStatus('completed', 'Текст');
+    await expect(status).toHaveText('Транскрибация: Готово', {
+      timeout: 12000,
+    });
+    await page.goto('/');
+    await page.goto(meetingUrl);
+    await expect(status).toHaveText('Транскрибация: Готово');
+    await setStatus('failed');
+    await page.reload();
+    await expect(status).toHaveText('Транскрибация: Ошибка');
+    await expect(page.locator('video')).toBeVisible();
+    const downloadPromise = page.waitForEvent('download');
+    await page.getByRole('link', { name: 'Скачать' }).click();
+    const download = await downloadPromise;
+    expect(await readFile(await download.path())).toEqual(mp4);
+  } finally {
+    await pool.end();
+  }
 });

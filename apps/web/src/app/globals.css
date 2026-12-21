@@ -588,6 +588,10 @@ body {
   font-weight: 700;
   overflow-wrap: anywhere;
 }
+.transcription-status {
+  margin: 16px 0 0;
+  font-weight: 600;
+}
 .recording-video {
   display: block;
   width: 100%;

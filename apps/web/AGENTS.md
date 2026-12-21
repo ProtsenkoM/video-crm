@@ -9,6 +9,7 @@
 - The root page verifies the cookie through `GET /auth/me` and loads `GET /meetings` server-side with the bearer token. It displays all meetings and up to three most recent past meetings; dates are displayed in UTC. `POST /api/logout` clears the cookie and redirects to login.
 
 - `/meetings/[id]` проверяет сессию, получает встречу и метаданные записи; клиентский компонент показывает форму загрузки или плеер и скачивание. Маршруты `src/app/api/meetings/[id]/recording/` потоково передают файлы в API и обратно, пересылают JWT из HTTP-only cookie и заголовки диапазона и скачивания, запрещают кеширование. Проверка на целевом хостинге отложена; локальному API нужны `RECORDINGS_DIR` и `ffprobe`.
+- На странице встречи статус транскрибации берётся из метаданных записи; клиент опрашивает тот же защищённый маршрут каждые пять секунд до конечного состояния или потери доступа и отменяет запрос при уходе со страницы.
 - Браузерные E2E-тесты Playwright находятся в `e2e/*.spec.ts`. Они используют тестовую базу `TEST_DATABASE_URL`, запускают API и веб на портах 3211 и 3210 и подменяют проверку видео заглушкой. Проверки реальных `ffmpeg` и `ffprobe`, воспроизведения и передачи файла размером 1 ГБ отложены; команды и подготовка базы описаны в README.
 
 ## Implementation
