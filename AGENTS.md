@@ -6,6 +6,8 @@ This npm workspaces monorepo contains the Next.js web app in `apps/web` and the 
 
 See `README.md` for the repository layout and each app's `AGENTS.md` for conventions on where to put source code, tests, and assets.
 
+Save all screenshots in the `screenshot/` directory at the repository root.
+
 ## Architecture Documentation
 
 Update the documentation in the same change as any change to the repository layout, application or module boundaries, data flow, or external dependencies. Update `README.md` for changes that affect the monorepo and the relevant `apps/*/AGENTS.md` for changes to app-specific guidance. Before opening a pull request, verify that the documented paths, commands, and configuration examples match the implementation.
