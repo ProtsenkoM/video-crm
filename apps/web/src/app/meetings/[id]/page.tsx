@@ -1,7 +1,8 @@
 import Link from 'next/link';
 import { cookies } from 'next/headers';
 import { notFound, redirect } from 'next/navigation';
-import RecordingSection, { type Recording } from './recording';
+import RecordingSection from './recording';
+import { transcriptionStatuses, type Recording } from './recording-types';
 
 const apiUrl = process.env.API_URL ?? 'http://localhost:3001';
 export default async function MeetingPage({
@@ -46,7 +47,8 @@ export default async function MeetingPage({
     if (
       !data ||
       typeof data.originalName !== 'string' ||
-      typeof data.sizeBytes !== 'number'
+      typeof data.sizeBytes !== 'number' ||
+      !transcriptionStatuses.includes(data.transcriptionStatus)
     )
       return <ErrorPage />;
     recording = data;
