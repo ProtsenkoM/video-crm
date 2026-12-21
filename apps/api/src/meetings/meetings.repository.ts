@@ -9,6 +9,12 @@ export interface MeetingRow {
   participants: string[];
 }
 
+export interface RecordingRow {
+  original_name: string;
+  size_bytes: string;
+  storage_key: string;
+}
+
 @Injectable()
 export class MeetingsRepository implements OnModuleDestroy {
   private readonly pool: Pool;
@@ -42,6 +48,47 @@ export class MeetingsRepository implements OnModuleDestroy {
       [userId, id],
     );
     return result.rows[0];
+  }
+
+  async findRecording(
+    userId: string,
+    id: string,
+  ): Promise<RecordingRow | undefined> {
+    const result = await this.pool.query<RecordingRow>(
+      `SELECT r.original_name, r.size_bytes, r.storage_key
+       FROM recordings r JOIN meetings m ON m.id = r.meeting_id
+       WHERE m.user_id = $1 AND m.id = $2`,
+      [userId, id],
+    );
+    return result.rows[0];
+  }
+
+  async publishRecording(
+    userId: string,
+    meetingId: string,
+    name: string,
+    size: number,
+    key: string,
+  ): Promise<boolean> {
+    const result = await this.pool.query(
+      `INSERT INTO recordings (meeting_id, original_name, size_bytes, storage_key)
+       SELECT id, $3, $4, $5 FROM meetings WHERE id = $2 AND user_id = $1
+       ON CONFLICT (meeting_id) DO NOTHING RETURNING id`,
+      [userId, meetingId, name, size, key],
+    );
+    return result.rowCount === 1;
+  }
+
+  async recordingKeyExists(key: string): Promise<boolean> {
+    const result = await this.pool.query(
+      'SELECT 1 FROM recordings WHERE storage_key = $1',
+      [key],
+    );
+    return result.rowCount !== 0;
+  }
+
+  async checkConnection(): Promise<void> {
+    await this.pool.query('SELECT 1');
   }
 
   async onModuleDestroy() {

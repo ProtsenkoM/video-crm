@@ -10,12 +10,14 @@
 - Authentication endpoints dispatch commands via NestJS CQRS. Auth handlers and the profile endpoint interact with users through the commands and queries in `src/users/`; only their handlers access the user repository.
 - `GET /auth/me` verifies the bearer token and returns the current user's id and email from PostgreSQL; deleted users are rejected.
 - `src/meetings/` handles authenticated meeting endpoints and PostgreSQL access. The JWT guard in `src/auth/` verifies bearer tokens; meeting queries are scoped to the token's user. Meetings and their owners are linked by a foreign key with cascading deletion.
+- `src/meetings/recordings.controller.ts` serves recording metadata and private files to their owner. `recordings-upload.service.ts` streams uploads through Busboy, checks MP4 structure using `ffprobe`, publishes metadata in PostgreSQL, and removes old unreferenced files. `RECORDINGS_DIR` points to a private persistent volume accessible to one API replica. The volume needs space for each concurrent upload plus retained recordings; see the README for setup and limitations.
 
 ## Tests
 
 - Put Jest unit tests next to their source files in `*.spec.ts` files.
 - Put HTTP tests in `test/` as `*.e2e-spec.ts` files. Use Supertest to verify response status and body.
 - HTTP tests use a separate PostgreSQL database: configure `TEST_DATABASE_URL`, create the database, and apply migrations before running them. The test setup never uses `DATABASE_URL` as its database URL.
+- Recording HTTP tests use a temporary directory and a stub probe for the successful upload path; they do not verify real MP4 parsing or the 1 GB boundaries.
 
 ## Commands
 
@@ -26,3 +28,5 @@ Run these commands from the repository root.
 - `npm test -w @video-crm/api` runs unit tests. `npm run test:e2e -w @video-crm/api` runs HTTP tests.
 - `npm run build -w @video-crm/api` compiles the application into `dist/`.
 - `npm run db:migrate -w @video-crm/api` applies SQL migrations to `DATABASE_URL`. The API requires `DATABASE_URL` and a `JWT_SECRET` of at least 32 bytes.
+- Set `RECORDINGS_DIR` to a writable private persistent volume and install `ffprobe` on `PATH` to accept video uploads; verify it with `ffprobe -version`.
+- `RECORDINGS_REQUEST_TIMEOUT_MS` sets the HTTP server's total request timeout in milliseconds (default 3600000); configure proxy limits and timeouts consistently.
